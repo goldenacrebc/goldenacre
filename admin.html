@@ -543,7 +543,7 @@
             <!-- FORM CARD: Weekly Team Sheets Form -->
             <div id="teams-card" class="admin-card-custom">
                 <h3>📋 Publish Weekly Team Sheet</h3>
-                <p class="card-subtitle">Configure 4 rinks of players for the upcoming Friday league fixture.</p>
+                <p class="card-subtitle">Set the match date and 4 rinks. Load a published sheet to edit it; past sheets move to the public archive after their match date.</p>
 
                 <form id="form-teams">
                     <div class="form-grid">
@@ -566,6 +566,11 @@
                     <div class="form-group-custom">
                         <label for="team-opponent">Opponent</label>
                         <input type="text" id="team-opponent" placeholder="e.g. vs Edinburgh BC" required>
+                    </div>
+
+                    <div class="form-group-custom">
+                        <label for="team-match-date">Match date</label>
+                        <input type="date" id="team-match-date" required>
                     </div>
 
                     <h4 style="color:var(--brand-green); margin-bottom: 12px; font-family:Georgia, serif;">Rink Selections (4 Rinks)</h4>
@@ -610,6 +615,10 @@
                         </div>
                     </div>
 
+                    <div class="form-grid">
+                        <button type="button" class="submit-btn-custom" id="load-team-sheet-edit">Load Published Sheet to Edit</button>
+                        <button type="button" class="submit-btn-custom" id="cancel-team-sheet-edit" hidden>Cancel Editing</button>
+                    </div>
                     <button type="submit" class="submit-btn-custom btn-publish" data-type="teams">Publish Team Sheet Live</button>
                     <p class="status-msg-custom" id="status-teams"></p>
                 </form>

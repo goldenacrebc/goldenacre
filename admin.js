@@ -3,6 +3,74 @@
     const supabaseKey = 'sb_publishable_FLKn6BtisIoFBvS7lFjVFg_fRuprjea';
     const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
     window.adminSupabaseClient = supabaseClient;
+    let editingTeamSheetKey = null;
+
+    function setTeamSheetEditMode(teamKey) {
+        editingTeamSheetKey = teamKey;
+        const publishButton = document.querySelector('#form-teams [data-type="teams"]');
+        const cancelButton = document.getElementById('cancel-team-sheet-edit');
+        if (publishButton) publishButton.textContent = teamKey ? "Save Team Sheet Changes" : "Publish Team Sheet Live";
+        if (cancelButton) cancelButton.hidden = !teamKey;
+    }
+
+    const teamTarget = document.getElementById('team-target');
+    const teamSheetStatus = document.querySelector('#form-teams .status-msg-custom');
+    const loadTeamSheetButton = document.getElementById('load-team-sheet-edit');
+    const cancelTeamSheetButton = document.getElementById('cancel-team-sheet-edit');
+
+    if (teamTarget) {
+        teamTarget.addEventListener('change', () => {
+            if (editingTeamSheetKey && teamTarget.value !== editingTeamSheetKey) {
+                setTeamSheetEditMode(null);
+                teamSheetStatus.innerText = "Edit mode ended because you selected another team. Load that team's sheet before editing.";
+            }
+        });
+    }
+
+    if (loadTeamSheetButton) {
+        loadTeamSheetButton.addEventListener('click', async () => {
+            const teamKey = teamTarget.value;
+            loadTeamSheetButton.disabled = true;
+            teamSheetStatus.style.backgroundColor = '#e0f2fe';
+            teamSheetStatus.style.color = '#0369a1';
+            teamSheetStatus.innerText = "Loading the published team sheet...";
+
+            try {
+                const response = await fetch(`team-sheets.json?edit=${Date.now()}`, { cache: 'no-store' });
+                if (!response.ok) throw new Error(`Could not load team sheets (${response.status}).`);
+
+                const teamSheets = await response.json();
+                const sheet = teamSheets?.[teamKey];
+                if (!sheet) throw new Error(`No published ${teamKey} team sheet was found.`);
+
+                document.getElementById('team-opponent').value = sheet.opponent || '';
+                document.getElementById('team-match-date').value = sheet.date || '';
+                document.getElementById('team-venue').value = sheet.venue || 'home';
+
+                document.querySelectorAll('.rink-input').forEach(input => {
+                    const rink = sheet.rinks?.[Number(input.dataset.rink)];
+                    input.value = rink?.[input.dataset.pos] || '';
+                });
+
+                setTeamSheetEditMode(teamKey);
+                teamSheetStatus.innerText = `Loaded the ${teamKey} sheet. Make your changes, then save them live.`;
+            } catch (error) {
+                teamSheetStatus.style.backgroundColor = '#fee2e2';
+                teamSheetStatus.style.color = '#dc2626';
+                teamSheetStatus.innerText = `Error: ${error.message}`;
+            } finally {
+                loadTeamSheetButton.disabled = false;
+            }
+        });
+    }
+
+    if (cancelTeamSheetButton) {
+        cancelTeamSheetButton.addEventListener('click', () => {
+            document.getElementById('form-teams').reset();
+            setTeamSheetEditMode(null);
+            teamSheetStatus.innerText = "Editing cancelled.";
+        });
+    }
 
     async function checkAdminAuth() {
         const { data: { user }, error } = await supabaseClient.auth.getUser();
@@ -836,6 +904,7 @@
             const type = btn.getAttribute('data-type');
             const form = btn.closest('form');
             const statusMsg = form.querySelector('.status-msg-custom');
+            let teamSheetWasEditing = false;
 
             statusMsg.style.backgroundColor = '#e0f2fe';
             statusMsg.style.color = '#0369a1';
@@ -908,7 +977,9 @@
                 if (type === 'teams') {
                     const teamKey = document.getElementById('team-target').value;
                     const opponent = document.getElementById('team-opponent').value.trim();
+                    const date = document.getElementById('team-match-date').value;
                     const venue = document.getElementById('team-venue').value;
+                    const isEditing = editingTeamSheetKey === teamKey;
 
                     const rinks = [0, 1, 2, 3].map(rinkIdx => {
                         const lead = document.querySelector(`.rink-input[data-rink="${rinkIdx}"][data-pos="lead"]`).value.trim();
@@ -918,13 +989,27 @@
                         return { lead, second, third, skip };
                     });
 
-                    existingContent[teamKey] = {
-                        opponent: opponent,
-                        venue: venue,
-                        rinks: rinks
-                    };
+                    if (existingContent.archive !== undefined && !Array.isArray(existingContent.archive)) {
+                        throw new Error("The saved team-sheet archive has an unsupported format.");
+                    }
+                    existingContent.archive = existingContent.archive || [];
 
-                    commitMessage = `Admin portal update: updated ${teamKey} team sheet`;
+                    const previousSheet = existingContent[teamKey];
+                    const nextSheet = { opponent, date, venue, rinks };
+                    const isUnchanged = previousSheet &&
+                        previousSheet.opponent === nextSheet.opponent &&
+                        previousSheet.date === nextSheet.date &&
+                        previousSheet.venue === nextSheet.venue &&
+                        JSON.stringify(previousSheet.rinks) === JSON.stringify(nextSheet.rinks);
+
+                    if (previousSheet && !isEditing && !isUnchanged) {
+                        existingContent.archive.push({ ...previousSheet, team: teamKey });
+                    }
+
+                    existingContent[teamKey] = nextSheet;
+
+                    teamSheetWasEditing = isEditing;
+                    commitMessage = `${isEditing ? "Edited" : "Published"} ${teamKey} team sheet vs ${opponent} on ${date}`;
                 } else if (type === 'internal-news' || type === 'external-news' || type === 'club-news') {
                     const newsPrefix = type.replace('-news', '');
                     const title = document.getElementById(`${newsPrefix}-title`).value.trim();
@@ -1010,7 +1095,10 @@
 
                 statusMsg.style.backgroundColor = '#dcfce7';
                 statusMsg.style.color = '#16a34a';
-                statusMsg.innerText = "Successfully published live! Please allow 1-2 mins for site feeds to refresh.";
+                statusMsg.innerText = type === 'teams'
+                    ? `${teamSheetWasEditing ? "Team sheet updated" : "Team sheet published"} live! Please allow 1-2 mins for site feeds to refresh.`
+                    : "Successfully published live! Please allow 1-2 mins for site feeds to refresh.";
+                if (type === 'teams') setTeamSheetEditMode(null);
                 form.reset();
                 if (type === 'internal-news') {
                     document.getElementById('internal-preview-box').style.display = 'none';

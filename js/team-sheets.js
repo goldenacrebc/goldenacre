@@ -48,19 +48,56 @@ function createOpponentBadge(opponent) {
     return badge;
 }
 
-function renderTeamSheet(root, team) {
-    root.innerHTML = ""; // Clear existing content
+function getClubDateKey(date = new Date()) {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Europe/London",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).formatToParts(date);
+    const dateParts = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    return `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+}
 
-    const fixture = document.createElement("p");
+function isValidMatchDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return false;
+    const [year, month, day] = value.split("-").map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+function formatMatchDate(value) {
+    if (!isValidMatchDate(value)) return "Match date not set";
+    const [year, month, day] = value.split("-").map(Number);
+    return new Intl.DateTimeFormat("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC"
+    }).format(new Date(Date.UTC(year, month - 1, day, 12)));
+}
+
+function createTeamSheetRecord(team, isArchived = false) {
+    const record = document.createElement("article");
+    record.className = `team-sheet-record${isArchived ? " archived" : ""}`;
+
+    const fixture = document.createElement("div");
     fixture.className = "team-fixture";
     fixture.append(createOpponentBadge(team.opponent));
-    addTextElement(fixture, "span", "team-opponent-name", team.opponent || "Opponent");
+
+    const opponentDetails = document.createElement("div");
+    opponentDetails.className = "team-opponent-details";
+    addTextElement(opponentDetails, "span", "team-opponent-name", team.opponent || "Opponent");
+
+    const matchDate = addTextElement(opponentDetails, "time", "team-match-date", formatMatchDate(team.date));
+    if (isValidMatchDate(team.date)) matchDate.dateTime = team.date;
+    fixture.append(opponentDetails);
 
     const venue = document.createElement("span");
     venue.className = `team-venue ${team.venue}`;
     venue.textContent = team.venue === "home" ? "Home" : "Away";
     fixture.append(venue);
-    root.append(fixture);
+    record.append(fixture);
 
     const rinks = document.createElement("div");
     rinks.className = "draws-row tier-1 team-rinks";
@@ -72,7 +109,7 @@ function renderTeamSheet(root, team) {
         ["Skip", "skip"]
     ];
 
-    team.rinks.forEach((players, index) => {
+    (Array.isArray(team.rinks) ? team.rinks : []).forEach((players, index) => {
         const card = document.createElement("div");
         card.className = "draw-card";
 
@@ -96,7 +133,44 @@ function renderTeamSheet(root, team) {
         rinks.append(card);
     });
 
-    root.append(rinks);
+    record.append(rinks);
+    return record;
+}
+
+function renderTeamSheet(root, teamId, teamSheetsData) {
+    root.replaceChildren();
+
+    const currentSheet = teamSheetsData?.[teamId];
+    const archive = Array.isArray(teamSheetsData?.archive) ? teamSheetsData.archive : [];
+    const archivedSheets = archive.filter(sheet => sheet?.team === teamId);
+    const isCurrentSheetPast = currentSheet && isValidMatchDate(currentSheet.date) &&
+        currentSheet.date < getClubDateKey();
+    const pastSheets = archivedSheets.slice();
+    if (isCurrentSheetPast) pastSheets.push(currentSheet);
+    pastSheets.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+
+    const currentHeading = document.createElement("h3");
+    currentHeading.className = "team-sheet-section-heading";
+    currentHeading.textContent = "Upcoming Team Sheet";
+    root.append(currentHeading);
+
+    if (currentSheet && !isCurrentSheetPast) {
+        root.append(createTeamSheetRecord(currentSheet));
+    } else {
+        addTextElement(root, "p", "team-sheet-no-upcoming", "No upcoming team sheet published.");
+    }
+
+    if (pastSheets.length) {
+        const archiveSection = document.createElement("details");
+        archiveSection.className = "team-sheet-archive";
+        addTextElement(archiveSection, "summary", "", `Past Team Sheets (${pastSheets.length})`);
+
+        const archiveList = document.createElement("div");
+        archiveList.className = "team-sheet-archive-list";
+        pastSheets.forEach(sheet => archiveList.append(createTeamSheetRecord(sheet, true)));
+        archiveSection.append(archiveList);
+        root.append(archiveSection);
+    }
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -114,13 +188,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             const root = document.getElementById(rootId);
             if (!root) return;
 
-            const team = teamSheetsData?.[teamId];
-            if (!team) {
-                console.error(`Missing team sheet data for "${teamId}".`);
-                return;
-            }
-
-            renderTeamSheet(root, team);
+            renderTeamSheet(root, teamId, teamSheetsData);
         });
     } catch (err) {
         console.error("Error loading team sheets:", err);
