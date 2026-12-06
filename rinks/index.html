@@ -91,10 +91,11 @@
     .install-card-content{margin-top:12px}
     .install-card-content p{margin:0 0 10px}
     #rinks-install-button[hidden]{display:none}
+    header .club-home-link{padding:8px 12px;border-radius:6px;background:var(--gold);color:var(--green);font-weight:700;text-decoration:none}
   </style>
 </head>
 <body>
-<header><h1>🏆 Goldenacre Bowling Club — Rink Bookings</h1>
+<header><h1>🏆 Goldenacre Bowling Club — Rink Bookings</h1><a class="club-home-link" href="/index.html">Club home</a>
   </header>
   <main class="wrap">
     <section class="card install-card" id="rinks-install-card" aria-labelledby="rinks-install-title">
@@ -103,7 +104,7 @@
         <img src="../rinks-booking-icon.svg" alt="">
         <div>
           <h2 id="rinks-install-title">Install Rinks Booking</h2>
-          <p class="muted">Add this separate booking app to your device for quick access.</p>
+          <p class="muted">Use bookings here in the Goldenacre app, or install Rinks separately where your browser supports it.</p>
         </div>
       </div>
       <div class="install-card-content">
@@ -328,7 +329,7 @@ if ('serviceWorker' in navigator) {
     let installPrompt = null;
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
-    if (localStorage.getItem(dismissedKey) === 'true' || isStandalone) {
+    if (localStorage.getItem(dismissedKey) === 'true') {
       card.hidden = true;
       return;
     }
@@ -338,7 +339,9 @@ if ('serviceWorker' in navigator) {
     const isMacSafari = /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg/.test(ua);
     const isAndroid = /Android/i.test(ua);
 
-    if (isIOS) {
+    if (isStandalone) {
+      instructions.textContent = 'You can use bookings here in the Goldenacre app. A separate install option will appear if your browser supports it.';
+    } else if (isIOS) {
       instructions.textContent = 'In Safari, tap Share, then choose “Add to Home Screen”.';
     } else if (isMacSafari) {
       instructions.textContent = 'On macOS Sonoma or later, choose Safari > File > Add to Dock to install this app.';

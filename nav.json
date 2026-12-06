@@ -8,6 +8,7 @@
   { "label": "Seniors",                "href": "seniors.html" },
   { "label": "News Archive",           "href": "archive.html" },
   { "label": "Team Fixtures",          "href": "fixtures.html" },
+  { "label": "Rinks Booking",          "href": "/rinks/" },
   { "label": "Events Calendar",        "href": "events.html" },
   { "label": "Social Events",          "href": "social.html" },
   { "label": "Try Bowls",              "href": "try-bowls.html" },
