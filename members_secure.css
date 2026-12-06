@@ -199,10 +199,36 @@
         }
 
         .team-fixture {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
             margin: 0 0 18px;
             text-align: center;
             font-weight: 600;
             color: #334155;
+        }
+
+        .team-opponent-badge {
+            width: 46px;
+            height: 46px;
+            flex: 0 0 46px;
+            object-fit: contain;
+            border: 1px solid #dbe3e8;
+            border-radius: 50%;
+            background: #fff;
+            padding: 3px;
+        }
+
+        .team-opponent-badge-placeholder {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #e0f2fe;
+            color: #0369a1;
+            font-size: 0.72rem;
+            font-weight: 800;
         }
 
         .team-sheet-heading,
@@ -222,7 +248,7 @@
 
         .team-venue {
             display: inline-block;
-            margin-left: 6px;
+            margin-left: 0;
             padding: 3px 9px;
             border-radius: 999px;
             font-size: 0.75rem;
