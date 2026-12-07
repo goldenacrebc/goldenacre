@@ -9,31 +9,30 @@
         editingTeamSheetKey = teamKey;
         const publishButton = document.querySelector('#form-teams [data-type="teams"]');
         const cancelButton = document.getElementById('cancel-team-sheet-edit');
+        const isEditing = Boolean(teamKey);
         if (publishButton) publishButton.textContent = teamKey ? "Save Team Sheet Changes" : "Publish Team Sheet Live";
-        if (cancelButton) cancelButton.hidden = !teamKey;
-    }
-
-    const teamTarget = document.getElementById('team-target');
-    const teamSheetStatus = document.querySelector('#form-teams .status-msg-custom');
-    const loadTeamSheetButton = document.getElementById('load-team-sheet-edit');
-    const cancelTeamSheetButton = document.getElementById('cancel-team-sheet-edit');
-
-    if (teamTarget) {
-        teamTarget.addEventListener('change', () => {
-            if (editingTeamSheetKey && teamTarget.value !== editingTeamSheetKey) {
-                setTeamSheetEditMode(null);
-                teamSheetStatus.innerText = "Edit mode ended because you selected another team. Load that team's sheet before editing.";
-            }
+        if (cancelButton) cancelButton.hidden = !isEditing;
+        if (teamTarget) teamTarget.disabled = isEditing;
+        teamSheetEditButtons.forEach(button => {
+            button.disabled = isEditing;
         });
     }
 
-    if (loadTeamSheetButton) {
-        loadTeamSheetButton.addEventListener('click', async () => {
-            const teamKey = teamTarget.value;
-            loadTeamSheetButton.disabled = true;
-            teamSheetStatus.style.backgroundColor = '#e0f2fe';
-            teamSheetStatus.style.color = '#0369a1';
-            teamSheetStatus.innerText = "Loading the published team sheet...";
+    const teamTarget = document.getElementById('team-target');
+    const teamSheetEditStatus = document.getElementById('team-sheet-edit-status');
+    const teamSheetEditButtons = document.querySelectorAll('[data-team-sheet-edit]');
+    const cancelTeamSheetButton = document.getElementById('cancel-team-sheet-edit');
+
+    teamSheetEditButtons.forEach(button => {
+        button.addEventListener('click', async () => {
+            const teamKey = button.dataset.teamSheetEdit;
+            teamTarget.value = teamKey;
+            teamSheetEditButtons.forEach(editButton => {
+                editButton.disabled = true;
+            });
+            teamSheetEditStatus.style.backgroundColor = '#e0f2fe';
+            teamSheetEditStatus.style.color = '#0369a1';
+            teamSheetEditStatus.innerText = `Loading the published ${teamKey === 'firsts' ? '1st XVI' : '2nd XVI'} sheet...`;
 
             try {
                 const response = await fetch(`team-sheets.json?edit=${Date.now()}`, { cache: 'no-store' });
@@ -41,7 +40,9 @@
 
                 const teamSheets = await response.json();
                 const sheet = teamSheets?.[teamKey];
-                if (!sheet) throw new Error(`No published ${teamKey} team sheet was found.`);
+                if (!sheet) {
+                    throw new Error(`No published ${teamKey === 'firsts' ? '1st XVI' : '2nd XVI'} sheet was found.`);
+                }
 
                 document.getElementById('team-opponent').value = sheet.opponent || '';
                 document.getElementById('team-match-date').value = sheet.date || '';
@@ -53,22 +54,22 @@
                 });
 
                 setTeamSheetEditMode(teamKey);
-                teamSheetStatus.innerText = `Loaded the ${teamKey} sheet. Make your changes, then save them live.`;
+                const teamName = teamKey === 'firsts' ? '1st XVI' : '2nd XVI';
+                teamSheetEditStatus.innerText = `Loaded ${teamName}: ${sheet.opponent || 'opponent not set'}; match date ${sheet.date || 'not set'}. Edit the fields below, then choose "Save Team Sheet Changes".`;
             } catch (error) {
-                teamSheetStatus.style.backgroundColor = '#fee2e2';
-                teamSheetStatus.style.color = '#dc2626';
-                teamSheetStatus.innerText = `Error: ${error.message}`;
-            } finally {
-                loadTeamSheetButton.disabled = false;
+                setTeamSheetEditMode(null);
+                teamSheetEditStatus.style.backgroundColor = '#fee2e2';
+                teamSheetEditStatus.style.color = '#dc2626';
+                teamSheetEditStatus.innerText = `Error: ${error.message}`;
             }
         });
-    }
+    });
 
     if (cancelTeamSheetButton) {
         cancelTeamSheetButton.addEventListener('click', () => {
             document.getElementById('form-teams').reset();
             setTeamSheetEditMode(null);
-            teamSheetStatus.innerText = "Editing cancelled.";
+            teamSheetEditStatus.innerText = "Editing cancelled. The form is clear and ready for a new sheet.";
         });
     }
 

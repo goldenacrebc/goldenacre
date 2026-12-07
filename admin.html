@@ -543,12 +543,23 @@
             <!-- FORM CARD: Weekly Team Sheets Form -->
             <div id="teams-card" class="admin-card-custom">
                 <h3>📋 Publish Weekly Team Sheet</h3>
-                <p class="card-subtitle">Set the match date and 4 rinks. Load a published sheet to edit it; past sheets move to the public archive after their match date.</p>
+                <p class="card-subtitle">Choose an existing team sheet below to edit it, or use the form to publish a new or replacement sheet. Past sheets move to the public archive after their match date.</p>
 
                 <form id="form-teams">
+                    <section class="team-sheet-edit-panel" aria-labelledby="team-sheet-edit-heading">
+                        <h4 id="team-sheet-edit-heading">Edit an Existing Team Sheet</h4>
+                        <p>Choose which team to load. Its current players, opponent, venue, and date will fill in the form below.</p>
+                        <div class="form-grid">
+                            <button type="button" class="submit-btn-custom" data-team-sheet-edit="firsts">Edit 1st XVI Published Sheet</button>
+                            <button type="button" class="submit-btn-custom" data-team-sheet-edit="seconds">Edit 2nd XVI Published Sheet</button>
+                        </div>
+                        <button type="button" class="submit-btn-custom" id="cancel-team-sheet-edit" hidden>Cancel Editing and Clear Form</button>
+                        <p id="team-sheet-edit-status" role="status" aria-live="polite"></p>
+                    </section>
+
                     <div class="form-grid">
                         <div class="form-group-custom">
-                            <label for="team-target">Select Team Sheet</label>
+                            <label for="team-target">Team for new or replacement sheet</label>
                             <select id="team-target">
                                 <option value="firsts">1st XVI Team Sheet</option>
                                 <option value="seconds">2nd XVI Team Sheet</option>
@@ -615,10 +626,6 @@
                         </div>
                     </div>
 
-                    <div class="form-grid">
-                        <button type="button" class="submit-btn-custom" id="load-team-sheet-edit">Load Published Sheet to Edit</button>
-                        <button type="button" class="submit-btn-custom" id="cancel-team-sheet-edit" hidden>Cancel Editing</button>
-                    </div>
                     <button type="submit" class="submit-btn-custom btn-publish" data-type="teams">Publish Team Sheet Live</button>
                     <p class="status-msg-custom" id="status-teams"></p>
                 </form>
