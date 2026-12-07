@@ -18,6 +18,25 @@
         });
     }
 
+    function hasClubMatchDatePassed(value) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return false;
+        const [year, month, day] = value.split('-').map(Number);
+        const matchDate = new Date(Date.UTC(year, month - 1, day));
+        if (matchDate.getUTCFullYear() !== year ||
+            matchDate.getUTCMonth() !== month - 1 ||
+            matchDate.getUTCDate() !== day) return false;
+
+        const parts = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Europe/London',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+        }).formatToParts(new Date());
+        const clubDateParts = Object.fromEntries(parts.map(part => [part.type, part.value]));
+        const clubDate = `${clubDateParts.year}-${clubDateParts.month}-${clubDateParts.day}`;
+        return value < clubDate;
+    }
+
     const teamTarget = document.getElementById('team-target');
     const teamSheetEditStatus = document.getElementById('team-sheet-edit-status');
     const teamSheetEditButtons = document.querySelectorAll('[data-team-sheet-edit]');
@@ -42,6 +61,14 @@
                 const sheet = teamSheets?.[teamKey];
                 if (!sheet) {
                     throw new Error(`No published ${teamKey === 'firsts' ? '1st XVI' : '2nd XVI'} sheet was found.`);
+                }
+
+                if (hasClubMatchDatePassed(sheet.date)) {
+                    setTeamSheetEditMode(null);
+                    teamSheetEditStatus.style.backgroundColor = '#fef3c7';
+                    teamSheetEditStatus.style.color = '#92400e';
+                    teamSheetEditStatus.innerText = `The ${teamKey === 'firsts' ? '1st XVI' : '2nd XVI'} match date (${sheet.date}) has passed. Its sheet is in Past Team Sheets and cannot be edited here.`;
+                    return;
                 }
 
                 document.getElementById('team-opponent').value = sheet.opponent || '';

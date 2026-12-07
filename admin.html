@@ -8,7 +8,7 @@
     <!-- Link site stylesheets and separate admin css -->
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="members_secure.css">
-    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="admin.css?v=20261207-edit-controls">
     
     <!-- Supabase CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -550,10 +550,10 @@
                         <h4 id="team-sheet-edit-heading">Edit an Existing Team Sheet</h4>
                         <p>Choose which team to load. Its current players, opponent, venue, and date will fill in the form below.</p>
                         <div class="form-grid">
-                            <button type="button" class="submit-btn-custom" data-team-sheet-edit="firsts">Edit 1st XVI Published Sheet</button>
-                            <button type="button" class="submit-btn-custom" data-team-sheet-edit="seconds">Edit 2nd XVI Published Sheet</button>
+                            <button type="button" class="submit-btn-custom team-sheet-edit-action" data-team-sheet-edit="firsts">Edit 1st XVI</button>
+                            <button type="button" class="submit-btn-custom team-sheet-edit-action" data-team-sheet-edit="seconds">Edit 2nd XVI</button>
                         </div>
-                        <button type="button" class="submit-btn-custom" id="cancel-team-sheet-edit" hidden>Cancel Editing and Clear Form</button>
+                        <button type="button" class="submit-btn-custom team-sheet-edit-action" id="cancel-team-sheet-edit" hidden>Cancel Editing and Clear Form</button>
                         <p id="team-sheet-edit-status" role="status" aria-live="polite"></p>
                     </section>
 
@@ -911,7 +911,7 @@
     </footer>
 
     <!-- Link external separated JavaScript file -->
-    <script src="admin.js"></script>
+    <script src="admin.js?v=20261207-edit-controls"></script>
     <script src="admin-news.js"></script>
     <script src="admin-draws.js"></script>
     <script src="admin-honours.js"></script>
