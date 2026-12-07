@@ -933,6 +933,7 @@
             const form = btn.closest('form');
             const statusMsg = form.querySelector('.status-msg-custom');
             let teamSheetWasEditing = false;
+            let teamSheetPushDetails = null;
 
             statusMsg.style.backgroundColor = '#e0f2fe';
             statusMsg.style.color = '#0369a1';
@@ -1037,6 +1038,13 @@
                     existingContent[teamKey] = nextSheet;
 
                     teamSheetWasEditing = isEditing;
+                    if (!isEditing && !isUnchanged) {
+                        teamSheetPushDetails = {
+                            teamName: teamKey === 'firsts' ? '1st XVI' : '2nd XVI',
+                            opponent,
+                            date
+                        };
+                    }
                     commitMessage = `${isEditing ? "Edited" : "Published"} ${teamKey} team sheet vs ${opponent} on ${date}`;
                 } else if (type === 'internal-news' || type === 'external-news' || type === 'club-news') {
                     const newsPrefix = type.replace('-news', '');
@@ -1121,11 +1129,62 @@
 
                 if (!commitRes.ok) throw new Error(`Failed to commit changes (${commitRes.status})`);
 
+                let pushMessage = '';
+                let pushWarning = false;
+                if (type === 'teams' && teamSheetPushDetails) {
+                    statusMsg.style.backgroundColor = '#e0f2fe';
+                    statusMsg.style.color = '#0369a1';
+                    statusMsg.innerText = 'Team sheet published. Sending a push alert to subscribed devices...';
+
+                    try {
+                        const matchDate = new Intl.DateTimeFormat('en-GB', {
+                            day: 'numeric',
+                            month: 'long',
+                            year: 'numeric',
+                            timeZone: 'UTC'
+                        }).format(new Date(`${teamSheetPushDetails.date}T12:00:00Z`));
+                        const { data, error } = await supabaseClient.functions.invoke('send-push', {
+                            body: {
+                                title: 'New Team Sheet Published',
+                                body: `${teamSheetPushDetails.teamName} vs ${teamSheetPushDetails.opponent} — ${matchDate}. It may take a minute to appear on the website. Open the Members Area to view it.`,
+                                url: '/members_secure.html'
+                            }
+                        });
+                        if (error) throw new Error(error.message || 'Push notification service failed.');
+                        if (typeof data?.sent !== 'number') {
+                            throw new Error('The push service did not confirm how many devices received the alert.');
+                        }
+
+                        const failed = typeof data.failed === 'number' ? data.failed : 0;
+                        if (data.sent === 0 && failed === 0) {
+                            pushMessage = ' No devices are currently subscribed to push alerts.';
+                            pushWarning = true;
+                        } else if (data.sent === 0) {
+                            pushMessage = ` Push alert could not be delivered to ${failed} subscribed device${failed === 1 ? '' : 's'}.`;
+                            pushWarning = true;
+                        } else {
+                            pushMessage = ` Push alert sent to ${data.sent} subscribed device${data.sent === 1 ? '' : 's'}.`;
+                            if (failed > 0) {
+                                pushMessage += ` ${failed} device${failed === 1 ? '' : 's'} could not be reached.`;
+                                pushWarning = true;
+                            }
+                        }
+                    } catch (notificationError) {
+                        console.error('Team sheet published, but push notification failed:', notificationError);
+                        pushMessage = ` Push alert could not be sent: ${notificationError.message}`;
+                        pushWarning = true;
+                    }
+                }
+
                 statusMsg.style.backgroundColor = '#dcfce7';
                 statusMsg.style.color = '#16a34a';
                 statusMsg.innerText = type === 'teams'
-                    ? `${teamSheetWasEditing ? "Team sheet updated" : "Team sheet published"} live! Please allow 1-2 mins for site feeds to refresh.`
+                    ? `${teamSheetWasEditing ? "Team sheet updated" : "Team sheet published"} successfully. Please allow 1-2 mins for site feeds to refresh.${pushMessage}`
                     : "Successfully published live! Please allow 1-2 mins for site feeds to refresh.";
+                if (pushWarning) {
+                    statusMsg.style.backgroundColor = '#fef3c7';
+                    statusMsg.style.color = '#92400e';
+                }
                 if (type === 'teams') setTeamSheetEditMode(null);
                 form.reset();
                 if (type === 'internal-news') {
