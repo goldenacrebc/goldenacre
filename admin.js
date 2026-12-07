@@ -5,6 +5,24 @@
     window.adminSupabaseClient = supabaseClient;
     let editingTeamSheetKey = null;
 
+    async function findOpponentBadgeUrl(opponent) {
+        const clubName = String(opponent || '')
+            .trim()
+            .replace(/^(?:vs?|versus)\.?\s+/i, '')
+            .replace(/\s+(?:bowling\s+club|b\.?\s*c\.?)$/i, '')
+            .trim();
+        const slug = clubName.toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (!slug) return null;
+
+        for (const extension of ['png', 'jpg', 'jpeg', 'webp']) {
+            const badgeUrl = new URL(`bowling_badges/${slug}.${extension}`, window.location.href);
+            const response = await fetch(badgeUrl.href, { method: 'HEAD' });
+            if (response.ok) return badgeUrl.href;
+        }
+
+        return null;
+    }
+
     function setTeamSheetEditMode(teamKey) {
         editingTeamSheetKey = teamKey;
         const publishButton = document.querySelector('#form-teams [data-type="teams"]');
@@ -1042,7 +1060,8 @@
                         teamSheetPushDetails = {
                             teamName: teamKey === 'firsts' ? '1st XVI' : '2nd XVI',
                             opponent,
-                            date
+                            date,
+                            venue
                         };
                     }
                     commitMessage = `${isEditing ? "Edited" : "Published"} ${teamKey} team sheet vs ${opponent} on ${date}`;
@@ -1143,11 +1162,30 @@
                             year: 'numeric',
                             timeZone: 'UTC'
                         }).format(new Date(`${teamSheetPushDetails.date}T12:00:00Z`));
+                        const opponentName = teamSheetPushDetails.opponent
+                            .trim()
+                            .replace(/^(?:vs?|versus)\.?\s+/i, '') || 'Opponent';
+                        const venue = teamSheetPushDetails.venue === 'home' ? 'Home' : 'Away';
+                        let opponentBadgeUrl = null;
+                        let badgeWarning = '';
+                        try {
+                            opponentBadgeUrl = await findOpponentBadgeUrl(teamSheetPushDetails.opponent);
+                            if (!opponentBadgeUrl) {
+                                badgeWarning = ' The opponent badge was not found; the alert was sent without it.';
+                                pushWarning = true;
+                            }
+                        } catch (badgeError) {
+                            console.warn('Could not load the opponent badge for the push alert:', badgeError);
+                            badgeWarning = ' The opponent badge could not be checked; the alert was sent without it.';
+                            pushWarning = true;
+                        }
+
                         const { data, error } = await supabaseClient.functions.invoke('send-push', {
                             body: {
                                 title: 'New Team Sheet Published',
-                                body: `${teamSheetPushDetails.teamName} vs ${teamSheetPushDetails.opponent} — ${matchDate}. It may take a minute to appear on the website. Open the Members Area to view it.`,
-                                url: '/members_secure.html'
+                                body: `${teamSheetPushDetails.teamName} — ${venue} vs ${opponentName} — ${matchDate}. It may take a minute to appear on the website. Open the Members Area to view it.`,
+                                url: '/members_secure.html',
+                                ...(opponentBadgeUrl ? { icon: opponentBadgeUrl, image: opponentBadgeUrl } : {})
                             }
                         });
                         if (error) throw new Error(error.message || 'Push notification service failed.');
@@ -1163,7 +1201,7 @@
                             pushMessage = ` Push alert could not be delivered to ${failed} subscribed device${failed === 1 ? '' : 's'}.`;
                             pushWarning = true;
                         } else {
-                            pushMessage = ` Push alert sent to ${data.sent} subscribed device${data.sent === 1 ? '' : 's'}.`;
+                            pushMessage = ` Push alert sent to ${data.sent} subscribed device${data.sent === 1 ? '' : 's'}.${badgeWarning}`;
                             if (failed > 0) {
                                 pushMessage += ` ${failed} device${failed === 1 ? '' : 's'} could not be reached.`;
                                 pushWarning = true;
