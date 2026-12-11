@@ -64,6 +64,14 @@
     "image": "photos/entertainment/amanda-jane.png"
   },
   {
+    "date": "2026-12-21",
+    "title": "Pool League",
+    "time": "7.00 pm",
+    "location": "Goldenacre",
+    "description": "",
+    "notify": "4hr"
+  },
+  {
     "date": "2026-12-25",
     "title": "Christmas Day",
     "time": "All Day",
