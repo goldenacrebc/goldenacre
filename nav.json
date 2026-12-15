@@ -18,6 +18,6 @@
   { "label": "Sponsors",               "href": "sponsors.html" },
   { "label": "Associations",           "href": "associations.html" },
   { "label": "Contact Us",             "href": "contact-us.html" },
-  { "label": "Facebook",               "href": "https://www.facebook.com/GoldenacreBC/" }
+  { "label": "Facebook Feed",          "href": "facebook.html" }
 
 ]
