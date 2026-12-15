@@ -14,10 +14,12 @@
 
     panel.innerHTML = links
       .map(function (link) {
-        const isCurrent = link.href === currentPage || link.href === currentPage + '#' || currentPage === '' && link.href === 'index.html';
+        const isExternal = /^https?:\/\//i.test(link.href);
+        const isCurrent = !isExternal && (link.href === currentPage || link.href === currentPage + '#' || currentPage === '' && link.href === 'index.html');
         const ariaCurrent = isCurrent ? ' aria-current="page"' : '';
+        const target = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
         const label = link.label.replace(/&/g, '&amp;');
-        return '<a href="' + link.href + '"' + ariaCurrent + '>' + label + '</a>';
+        return '<a href="' + link.href + '"' + ariaCurrent + target + '>' + label + '</a>';
       })
       .join('\n');
   }
