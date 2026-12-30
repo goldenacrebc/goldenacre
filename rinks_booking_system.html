@@ -197,8 +197,8 @@
       const markerAvailable=needsMarker(m);
       const marker=block||closed?'—':markerAvailable?'<span class="muted">No marker yet</span>':esc(m.marker??'');
       const volunteerButton=markerAvailable?'<button class="btn" data-volunteer-marker="true">I can mark</button>':'';
-      const cancelButton=isAdmin?`<button class="btn red" onclick="cancelRows(${JSON.stringify(ids)})">Cancel</button>`:'';
-      const removeButton=!isAdmin&&isTie(m)?`<button class="btn red" data-remove-tie="true">Remove tie</button>`:'';
+      const cancelButton=isAdmin&&(isBlock(m)||isClosed(m))?`<button class="btn red" onclick="cancelRows(${JSON.stringify(ids)})">Cancel</button>`:'';
+      const removeButton=isTie(m)?`<button class="btn red" data-remove-tie="true">Remove tie</button>`:'';
       const tr=document.createElement('tr');tr.innerHTML=`<td>${esc(timeText(m))}</td><td>${esc(m.comp)}<br><span class="muted">${esc(m.round)}</span></td><td>${title}</td><td>${marker}</td><td>${rink}</td><td><div class="actions">${volunteerButton}${isEditableTie(m)?'<button class="btn" data-edit-tie="true">Edit date/time</button>':''}${cancelButton}${removeButton}</div></td>`;
       const editButton=tr.querySelector('[data-edit-tie]');if(editButton)editButton.addEventListener('click',()=>openTieEditor(m));
       const volunteer=tr.querySelector('[data-volunteer-marker]');if(volunteer)volunteer.addEventListener('click',()=>openMarkerDialog(m));
