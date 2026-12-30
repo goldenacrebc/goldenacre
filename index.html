@@ -76,7 +76,7 @@
     <section class="membership-hero" id="inseason-hero" style="display:none;">
         <div class="membership-hero-content">
             <p class="membership-eyebrow">Bowling • Competition • Community</p>
-            <h1>Welcome to the 2026 Season</h1>
+            <h1 id="inseason-hero-title">Welcome to the Season</h1>
             <p>Stay up to date with the latest club news, fixtures and results from Goldenacre Bowling Club.</p>
             <a class="membership-brochure-download" href="latest-news.html">Latest Club News &rarr;</a>
             <a class="membership-brochure-download" href="login.html">Members Area &rarr;</a>
@@ -224,46 +224,6 @@
             </div>
             <img src="photos/theacre.jpg" alt="The green and clubhouse at Goldenacre Bowling Club">
         </section>
-
-        <!-- ================================================================
-             UPCOMING EVENTS SECTION
-             ================================================================ -->
-        <section id="schedule" class="content-section gray-bg home-schedule">
-            <p class="home-section-kicker">On and off the green</p>
-            <h2 id="social">Upcoming Events</h2>
-            <p class="section-intro">When the green closes for winter, join us at the club for our fortnightly pool league, weekly country dancing, and social evenings. Everyone is welcome.</p>
-
-            <!-- Push Notification Trigger Area -->
-            <div class="reminder-action-panel">
-                <button id="push-bell-btn" class="btn-set-reminder" disabled>
-                    🔔 Enable Match Reminders
-                </button>
-                <p id="reminder-status" class="reminder-status-text">
-                    Checking notification settings...
-                </p>
-            </div>
-
-            <!-- Event Category Filter Bar -->
-            <div class="events-filter-bar" style="display: flex; justify-content: center; gap: 10px; margin: 24px 0 16px 0; flex-wrap: wrap;">
-                <button class="event-filter-btn active" data-filter="all"      style="padding: 6px 14px; border-radius: 20px; border: 1px solid #173b32; background: #173b32; color: #fff; font-weight: 600; cursor: pointer; font-size: 0.85rem;">All Events</button>
-                <button class="event-filter-btn" data-filter="fixtures"        style="padding: 6px 14px; border-radius: 20px; border: 1px solid #173b32; background: #fff; color: #173b32; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Match Fixtures</button>
-                <button class="event-filter-btn" data-filter="social"          style="padding: 6px 14px; border-radius: 20px; border: 1px solid #173b32; background: #fff; color: #173b32; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Social Events</button>
-                <button class="event-filter-btn" data-filter="rollups"         style="padding: 6px 14px; border-radius: 20px; border: 1px solid #173b32; background: #fff; color: #173b32; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Roll-ups</button>
-                <button class="event-filter-btn" data-filter="coaching"        style="padding: 6px 14px; border-radius: 20px; border: 1px solid #173b32; background: #fff; color: #173b32; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Coaching</button>
-            </div>
-
-            <!-- Widget container -->
-            <div id="upcoming-events-widget" class="upcoming-events-grid">
-                <p class="events-empty">Loading upcoming events...</p>
-            </div>
-
-            <div style="text-align: center; margin-top: 18px;">
-                <a href="events.html" style="color: #173b32; font-family: Georgia, serif; font-weight: 700; font-size: 0.95rem; text-decoration: none; border-bottom: 2px solid #ffcc00; padding-bottom: 2px; transition: color 0.2s ease;">
-                    Events Calendar &rarr;
-                </a>
-            </div>
-        </section>
-
         <!-- Try Bowls CTA strip + Contact Form -->
         <section class="membership-page">
             <div class="max-w-5xl mx-auto px-4 mt-2 mb-4 text-center">
@@ -391,6 +351,47 @@
         </section>
 
         </section><!-- end offseason-content -->
+
+        <!-- ================================================================
+             UPCOMING EVENTS SECTION
+             ================================================================ -->
+        <section id="schedule" class="content-section gray-bg home-schedule">
+            <p class="home-section-kicker">On and off the green</p>
+            <h2 id="social">Upcoming Events</h2>
+            <p class="section-intro">When the green closes for winter, join us at the club for our fortnightly pool league, weekly country dancing, and social evenings. Everyone is welcome.</p>
+
+            <!-- Push Notification Trigger Area -->
+            <div class="reminder-action-panel">
+                <button id="push-bell-btn" class="btn-set-reminder" disabled>
+                    🔔 Enable Match Reminders
+                </button>
+                <p id="reminder-status" class="reminder-status-text">
+                    Checking notification settings...
+                </p>
+            </div>
+
+            <!-- Event Category Filter Bar -->
+            <div class="events-filter-bar" style="display: flex; justify-content: center; gap: 10px; margin: 24px 0 16px 0; flex-wrap: wrap;">
+                <button class="event-filter-btn active" data-filter="all"      style="padding: 6px 14px; border-radius: 20px; border: 1px solid #173b32; background: #173b32; color: #fff; font-weight: 600; cursor: pointer; font-size: 0.85rem;">All Events</button>
+                <button class="event-filter-btn" data-filter="fixtures"        style="padding: 6px 14px; border-radius: 20px; border: 1px solid #173b32; background: #fff; color: #173b32; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Match Fixtures</button>
+                <button class="event-filter-btn" data-filter="social"          style="padding: 6px 14px; border-radius: 20px; border: 1px solid #173b32; background: #fff; color: #173b32; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Social Events</button>
+                <button class="event-filter-btn" data-filter="rollups"         style="padding: 6px 14px; border-radius: 20px; border: 1px solid #173b32; background: #fff; color: #173b32; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Roll-ups</button>
+                <button class="event-filter-btn" data-filter="coaching"        style="padding: 6px 14px; border-radius: 20px; border: 1px solid #173b32; background: #fff; color: #173b32; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Coaching</button>
+            </div>
+
+            <!-- Widget container -->
+            <div id="upcoming-events-widget" class="upcoming-events-grid">
+                <p class="events-empty">Loading upcoming events...</p>
+            </div>
+
+            <div style="text-align: center; margin-top: 18px;">
+                <a href="events.html" style="color: #173b32; font-family: Georgia, serif; font-weight: 700; font-size: 0.95rem; text-decoration: none; border-bottom: 2px solid #ffcc00; padding-bottom: 2px; transition: color 0.2s ease;">
+                    Events Calendar &rarr;
+                </a>
+            </div>
+        </section>
+
+        
 
         <!-- Compact join strip — shown in season mode -->
         <section id="join-us-compact" style="display:none;" class="content-section gray-bg">
@@ -864,6 +865,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             const inSeason = settings.season_mode === true;
             document.getElementById('offseason-hero').style.display    = inSeason ? 'none' : '';
             document.getElementById('inseason-hero').style.display     = inSeason ? ''     : 'none';
+            if (inSeason) document.getElementById('inseason-hero-title').textContent = 'Welcome to the ' + new Date().getFullYear() + ' Season';
             document.getElementById('inseason-content').style.display  = inSeason ? ''     : 'none';
             document.getElementById('offseason-content').style.display = inSeason ? 'none' : '';
             document.getElementById('join-us-compact').style.display   = inSeason ? ''     : 'none';
