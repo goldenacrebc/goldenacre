@@ -153,7 +153,7 @@
   <form id="edit-tie-form">
     <div class="field"><label for="edit-tie-date">Date</label><input id="edit-tie-date" type="date" required></div>
     <div class="field"><label for="edit-tie-time">Start time</label><input id="edit-tie-time" type="time" required></div>
-    <div class="tools"><button class="btn" type="submit">Save changes</button><button class="btn red" id="cancel-tie-edit" type="button">Cancel</button></div>
+    <div class="tools"><button class="btn" type="submit">Save changes</button><button class="btn red" id="delete-tie-btn" type="button">Delete tie</button><button class="btn" id="cancel-tie-edit" type="button">Cancel</button></div>
     <p id="edit-tie-status" class="status" aria-live="polite"></p>
   </form>
 </dialog>
@@ -256,6 +256,15 @@
   });
   function openTieEditor(m){if(!isEditableTie(m))return;const [start]=interval(m);if(!Number.isFinite(start)){setStatus('schedule-status','❌ This tie has an invalid time and cannot be edited.',true);return}editingTieId=String(m.id);$('edit-tie-date').value=m.date;$('edit-tie-time').value=fmt(start);$('edit-tie-status').textContent='';$('edit-tie-dialog').showModal()}
   $('cancel-tie-edit').addEventListener('click',()=>{$('edit-tie-dialog').close();editingTieId=null});
+  $('delete-tie-btn').addEventListener('click',async()=>{
+    if(!editingTieId)return;
+    const m=matches.find(x=>String(x.id)===editingTieId);
+    if(!m)return;
+    if(!confirm(`Delete this tie?\n${m.comp} — ${m.round}\n${m.p1} vs ${m.p2}`))return;
+    const {error}=await db.from('matches').delete().eq('id',editingTieId);
+    if(error){setStatus('edit-tie-status','Could not delete: '+error.message,true);return}
+    $('edit-tie-dialog').close();editingTieId=null;setStatus('schedule-status','✅ Tie deleted.');await refresh()
+  });
   $('edit-tie-form').addEventListener('submit',async e=>{
     e.preventDefault();
     const m=matches.find(item=>String(item.id)===editingTieId);
