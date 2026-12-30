@@ -358,12 +358,11 @@
         }
 
         /* ==========================================================================
-           COMPACT MOBILE-FRIENDLY GENTS DRAW TABS & EBA KNOCKOUTS TABS
+           COMPACT MOBILE-FRIENDLY GENTS DRAW TABS
            ========================================================================== */
         #draws-root .draws-tabs,
         #draws-root [role="tablist"],
-        .draws-container .tab-menu,
-        .knockout-tabs {
+        .draws-container .tab-menu {
             display: flex;
             flex-wrap: wrap;
             gap: 6px;
@@ -372,8 +371,7 @@
 
         #draws-root button,
         #draws-root .tab-btn,
-        #draws-root .draws-tab,
-        .knockout-tab {
+        #draws-root .draws-tab {
             background: #f8fafc;
             border: 1px solid var(--app-border);
             border-radius: 8px;
@@ -390,16 +388,14 @@
 
         #draws-root button:hover,
         #draws-root .tab-btn:hover,
-        #draws-root .draws-tab:hover,
-        .knockout-tab:hover {
+        #draws-root .draws-tab:hover {
             border-color: var(--app-primary);
             background: #ffffff;
         }
 
         #draws-root button.active,
         #draws-root .tab-btn.active,
-        #draws-root .draws-tab.active,
-        .knockout-tab.active {
+        #draws-root .draws-tab.active {
             background: var(--app-primary);
             color: white;
             border-color: var(--app-primary);
@@ -704,24 +700,30 @@
 
             <!-- TAB 4: EBA Knockouts -->
             <div id="eba-knockouts" class="portal-tab-content">
-                <section class="external-content-section" aria-labelledby="eba-knockouts-heading">
-                    <h2 id="eba-knockouts-heading">EBA Knockouts</h2>
-                    <div class="knockout-tabs" role="tablist" aria-label="EBA Spring Knockouts">
-                        <button class="knockout-tab active" id="gents-sets-tab" role="tab" aria-selected="true" aria-controls="eba-knockout-frame" onclick="openEbaKnockout(event, 'https://docs.google.com/spreadsheets/d/e/2PACX-1vScyOoWuzXwjOILsyuWrUJy-RWSXr5GzuVScbTHJD1ijwytY1DQnLT7Ahd_wyi5tooNVV9nsb61n27a/pubhtml?gid=845959565&amp;range=B5:I57&amp;single=true&amp;widget=false&amp;headers=false&amp;chrome=false', 'Gents Sets')">Gents Sets</button>
-                        <button class="knockout-tab" id="gents-aussie-pairs-tab" role="tab" aria-selected="false" aria-controls="eba-knockout-frame" onclick="openEbaKnockout(event, 'https://docs.google.com/spreadsheets/d/e/2PACX-1vScyOoWuzXwjOILsyuWrUJy-RWSXr5GzuVScbTHJD1ijwytY1DQnLT7Ahd_wyi5tooNVV9nsb61n27a/pubhtml?gid=1012375617&amp;range=B5:I58&amp;single=true&amp;widget=false&amp;headers=false&amp;chrome=false', 'Gents Aussie Pairs')">Gents Aussie Pairs</button>
-                        <button class="knockout-tab" id="fleming-tab" role="tab" aria-selected="false" aria-controls="eba-knockout-frame" onclick="openEbaKnockout(event, 'https://docs.google.com/spreadsheets/d/e/2PACX-1vScyOoWuzXwjOILsyuWrUJy-RWSXr5GzuVScbTHJD1ijwytY1DQnLT7Ahd_wyi5tooNVV9nsb61n27a/pubhtml?gid=898640902&amp;range=B5:I76&amp;single=true&amp;widget=false&amp;headers=false&amp;chrome=false', 'Fleming')">Fleming</button>
-                    </div>
-                    <div class="external-content-frame-wrap">
-                        <iframe
-                            class="external-content-frame"
-                            id="eba-knockout-frame"
-                            src="https://docs.google.com/spreadsheets/d/e/2PACX-1vScyOoWuzXwjOILsyuWrUJy-RWSXr5GzuVScbTHJD1ijwytY1DQnLT7Ahd_wyi5tooNVV9nsb61n27a/pubhtml?gid=845959565&amp;range=B5:I57&amp;single=true&amp;widget=false&amp;headers=false&amp;chrome=false"
-                            title="EBA Spring Knockouts — Gents Sets"
-                            loading="lazy"
-                            referrerpolicy="strict-origin-when-cross-origin">
-                        </iframe>
-                    </div>
-                </section>
+                <h2 class="team-sheet-heading" style="margin-top:0;">EBA Spring Knockouts</h2>
+                <p style="color: var(--app-text-muted); font-size: 0.9rem; margin-bottom: 20px;">
+                    Live draw brackets from the Edinburgh Bowling Association.
+                </p>
+                <div class="draws-subnav-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px,1fr));">
+                    <button class="draw-sub-card active" id="eba-tab-sets" onclick="switchEbaKnockout('sets', this)">
+                        <span style="font-size:1.2rem;">🏅</span>
+                        <h4 class="draw-card-title">Gents Sets</h4>
+                        <p class="draw-card-subtitle">Singles sets bracket</p>
+                    </button>
+                    <button class="draw-sub-card" id="eba-tab-aussie" onclick="switchEbaKnockout('aussie', this)">
+                        <span style="font-size:1.2rem;">🤝</span>
+                        <h4 class="draw-card-title">Gents Aussie Pairs</h4>
+                        <p class="draw-card-subtitle">Pairs bracket</p>
+                    </button>
+                    <button class="draw-sub-card" id="eba-tab-fleming" onclick="switchEbaKnockout('fleming', this)">
+                        <span style="font-size:1.2rem;">⚔️</span>
+                        <h4 class="draw-card-title">Fleming</h4>
+                        <p class="draw-card-subtitle">Individual singles</p>
+                    </button>
+                </div>
+                <div id="eba-knockout-render" class="draws-stages-wrapper">
+                    <p class="draw-sheet-pending">Loading draw…</p>
+                </div>
             </div>
 
             <!-- TAB 5: Upload Results -->
@@ -847,18 +849,189 @@
         evt.currentTarget.classList.add("active");
     }
 
-    function openEbaKnockout(evt, source, title) {
-        const frame = document.getElementById("eba-knockout-frame");
-        frame.src = source;
-        frame.title = `EBA Spring Knockouts — ${title}`;
+    // ── EBA Knockouts CSV renderer ────────────────────────────────────────────
+    const EBA_CSV_URLS = {
+        sets:    'https://docs.google.com/spreadsheets/d/e/2PACX-1vScyOoWuzXwjOILsyuWrUJy-RWSXr5GzuVScbTHJD1ijwytY1DQnLT7Ahd_wyi5tooNVV9nsb61n27a/pub?gid=845959565&single=true&output=csv',
+        aussie:  'https://docs.google.com/spreadsheets/d/e/2PACX-1vScyOoWuzXwjOILsyuWrUJy-RWSXr5GzuVScbTHJD1ijwytY1DQnLT7Ahd_wyi5tooNVV9nsb61n27a/pub?gid=1012375617&single=true&output=csv',
+        fleming: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vScyOoWuzXwjOILsyuWrUJy-RWSXr5GzuVScbTHJD1ijwytY1DQnLT7Ahd_wyi5tooNVV9nsb61n27a/pub?gid=898640902&single=true&output=csv'
+    };
+    const ebaCache = {};
+    let ebaActiveKey = 'sets';
 
-        const tabs = document.querySelectorAll(".knockout-tab");
-        tabs.forEach(tab => {
-            const selected = tab === evt.currentTarget;
-            tab.classList.toggle("active", selected);
-            tab.setAttribute("aria-selected", String(selected));
-        });
+    function switchEbaKnockout(key, btn) {
+        ebaActiveKey = key;
+        document.querySelectorAll('#eba-knockouts .draw-sub-card').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderEbaKnockout(key);
     }
+
+    async function renderEbaKnockout(key) {
+        const container = document.getElementById('eba-knockout-render');
+        container.innerHTML = '<p class="draw-sheet-pending">Loading draw…</p>';
+        try {
+            if (!ebaCache[key]) {
+                const resp = await fetch(EBA_CSV_URLS[key]);
+                if (!resp.ok) throw new Error('fetch failed');
+                ebaCache[key] = await resp.text();
+            }
+            const html = parseEbaCsvToHtml(ebaCache[key]);
+            container.innerHTML = html;
+        } catch (e) {
+            container.innerHTML = '<p class="draw-sheet-error">Could not load draw data. <a href="https://edinburghba.co.uk/" target="_blank" rel="noopener noreferrer">View on the EBA website</a>.</p>';
+        }
+    }
+
+    function parseEbaCsvToHtml(csv) {
+        // Parse CSV respecting quoted fields (fields may contain newlines for Fleming player names)
+        function parseCsv(text) {
+            const rows = [];
+            let row = [], field = '', inQuote = false;
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                if (inQuote) {
+                    if (ch === '"' && text[i+1] === '"') { field += '"'; i++; }
+                    else if (ch === '"') { inQuote = false; }
+                    else { field += ch; }
+                } else {
+                    if (ch === '"') { inQuote = true; }
+                    else if (ch === ',') { row.push(field.trim()); field = ''; }
+                    else if (ch === '\n') { row.push(field.trim()); rows.push(row); row = []; field = ''; }
+                    else if (ch === '\r') { /* skip */ }
+                    else { field += ch; }
+                }
+            }
+            if (field || row.length) { row.push(field.trim()); rows.push(row); }
+            return rows;
+        }
+
+        const rows = parseCsv(csv);
+        // Group into rounds: a round header row has col[2] non-empty and col[3] empty and col[4]!='v'
+        const rounds = [];
+        let currentRound = null;
+
+        for (const row of rows) {
+            const cols = row.concat(Array(9).fill('')).slice(0, 9);
+            const c2 = cols[2], c3 = cols[3], c4 = cols[4], c6 = cols[6], c7 = cols[7];
+
+            // Skip blank rows and pure header rows
+            if (cols.every(c => c === '' || c === 'Edinburgh Bowling Association' || /^\d{4}$/.test(c))) continue;
+
+            // Round header: col2 has text, col4 is not 'v', col3 is empty or a date-like
+            const isRoundHeader = c2 && c2 !== '' && c4 !== 'v' && c4 !== 'V' && (c3 === '' || /^\d+$/.test(c3) === false);
+            // But skip if it looks like a competition title row (no date in col7)
+            const hasDate = c7 && c7.trim() !== '';
+
+            if (isRoundHeader && c2 && !c2.includes('Edinburgh Bowling')) {
+                currentRound = { title: c2, date: c7 || '', time: cols[8] || '', matches: [] };
+                rounds.push(currentRound);
+                continue;
+            }
+
+            // Match row: col4 === 'v' or 'V' or 'w.o' variations
+            const vsCell = c4.toLowerCase().trim();
+            const isMatch = vsCell === 'v' || vsCell === 'w.o' || c3.toLowerCase() === 'w.o' || c6.toLowerCase() === 'w.o';
+
+            if (isMatch && currentRound) {
+                // cols: [empty, num, home, homeScore, v, awayScore(maybe num), num2(maybe), away, venue]
+                // Detect layout: numbered (col1 has match num) vs unnumbered
+                let home, homeScore, awayScore, away, venue;
+
+                // Numbered layout: col1=matchNum, col2=home, col3=homeScore, col4=v/w.o, col5=awayScore, col6=matchNum2, col7=away, col8=venue
+                // Unnumbered layout: col2=home, col3=homeScore, col4=v/w.o, col5=awayScore, col6=empty, col7=away, col8=venue
+                const col1 = cols[1], col2 = cols[2], col3 = cols[3], col5 = cols[5], col6 = cols[6], col8 = cols[8];
+
+                if (col1 && /^\d+$/.test(col1)) {
+                    // Numbered
+                    home = col2; homeScore = col3; awayScore = col5;
+                    away = col7; venue = col8 || col6;
+                    // If col6 is not a number, it's part of away/venue
+                    if (col6 && !/^\d+$/.test(col6) && !col7) { away = col6; venue = col8; }
+                    else if (col6 && !/^\d+$/.test(col6) && col7) { away = col7; venue = col8; }
+                } else {
+                    // Unnumbered
+                    home = col2; homeScore = col3; awayScore = col5;
+                    away = col7; venue = col8;
+                }
+
+                // Handle w.o (walkover)
+                let displayHome = homeScore, displayAway = awayScore;
+                if (vsCell === 'w.o') { displayHome = 'w.o'; displayAway = ''; }
+                else if (col3.toLowerCase() === 'w.o') { displayHome = 'w.o'; displayAway = ''; }
+                else if (col5 && col5.toLowerCase() === 'w.o') { displayHome = ''; displayAway = 'w.o'; }
+                else if (col6 && col6.toLowerCase() === 'w.o') { displayHome = ''; displayAway = 'w.o'; }
+
+                // Skip #N/A rows
+                if (!home || home === '#N/A' || !away || away === '#N/A') continue;
+
+                // Determine winner
+                const hs = parseFloat(displayHome), as = parseFloat(displayAway);
+                const homeWon = !isNaN(hs) && !isNaN(as) && hs > as;
+                const awayWon = !isNaN(hs) && !isNaN(as) && as > hs;
+                const isWalkover = displayHome === 'w.o' || displayAway === 'w.o';
+
+                currentRound.matches.push({ home, homeScore: displayHome, away, awayScore: displayAway, venue: venue || '', homeWon, awayWon, isWalkover });
+            }
+        }
+
+        if (!rounds.length) return '<p class="draw-sheet-error">No draw data found.</p>';
+
+        // Render
+        let html = '<div class="draws-stages-wrapper">';
+        for (const round of rounds) {
+            const isFinal = /final/i.test(round.title) && !/semi|quarter/i.test(round.title);
+            html += `<div class="draws-row tier-1" style="flex-wrap:wrap;">
+                <div class="draw-card${isFinal ? ' final-card' : ''}" style="flex:1 1 100%;max-width:100%;">
+                    <div class="draw-card-header">
+                        <h3>${round.title}</h3>
+                        ${round.date ? `<span class="badge deadline">${round.date}${round.time ? ' · ' + round.time : ''}</span>` : ''}
+                    </div>
+                    <ul class="match-list">`;
+
+            for (const m of round.matches) {
+                const hasScores = (m.homeScore || m.awayScore) && !m.isWalkover;
+                const gridClass = hasScores ? '' : ' no-scores';
+                const homeClass = m.homeWon ? ' winner' : '';
+                const awayClass = m.awayWon ? ' winner' : '';
+                const venueStr = m.venue ? `<span style="font-size:0.68rem;color:#94a3b8;margin-left:4px;">(${m.venue})</span>` : '';
+
+                // Format player name: may contain newline (Fleming) — show club on second line
+                function formatPlayer(name) {
+                    if (!name) return '';
+                    const parts = name.split('\n');
+                    if (parts.length > 1) return `${parts[0]}<span style="display:block;font-size:0.7rem;color:#64748b;">${parts[1]}</span>`;
+                    return name;
+                }
+
+                html += `<li class="match-row${gridClass}">
+                    <span class="player player-left${homeClass}">${formatPlayer(m.home)}</span>`;
+                if (hasScores) {
+                    html += `<span class="score">${m.homeScore}</span>
+                    <span class="vs">v</span>
+                    <span class="score">${m.awayScore}</span>`;
+                } else if (m.isWalkover) {
+                    const wo = m.homeScore === 'w.o' ? 'w.o (home)' : 'w.o (away)';
+                    html += `<span class="vs" style="font-size:0.72rem;color:#b45309;">${wo}</span>`;
+                } else {
+                    html += `<span class="vs">v</span>`;
+                }
+                html += `<span class="player player-right${awayClass}">${formatPlayer(m.away)}${venueStr}</span>
+                </li>`;
+            }
+
+            html += `</ul></div></div>`;
+        }
+        html += '</div>';
+        return html;
+    }
+
+    // Auto-load the first tab when EBA Knockouts becomes active
+    const origSwitchPortalTab = window.switchPortalTab;
+    window.switchPortalTab = function(evt, tabId) {
+        origSwitchPortalTab(evt, tabId);
+        if (tabId === 'eba-knockouts' && !ebaCache[ebaActiveKey]) {
+            renderEbaKnockout(ebaActiveKey);
+        }
+    };
     </script>
 
     <!-- Supabase Security & Logout Script -->
