@@ -1,5 +1,5 @@
 [
-  { "label": "Home / Join Us",         "href": "index.html" },
+  { "label": "Home",                   "href": "index.html" },
   { "label": "About & Facilities",     "href": "about.html" },
   { "label": "Latest News",            "href": "latest-news.html" },
   { "label": "Gents",                  "href": "gents.html" },
