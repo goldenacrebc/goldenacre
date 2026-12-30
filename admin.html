@@ -49,6 +49,20 @@
         <!-- TAB 1: Current Modules -->
         <div id="modules-tab" class="tab-content active">
             
+            <!-- SEASON MODE TOGGLE -->
+            <h3 style="color:var(--brand-green);font-family:Georgia,serif;margin:0 0 10px 0;border-bottom:2px solid var(--border-color);padding-bottom:6px;">🌿 Season Mode</h3>
+            <div class="modules-grid" style="margin-bottom:24px;">
+                <div class="module-card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+                    <div>
+                        <span class="module-icon">🌿</span>
+                        <h4 id="season-mode-label">Checking…</h4>
+                        <p id="season-mode-desc">Loading current mode…</p>
+                    </div>
+                    <button class="module-action-btn" id="season-toggle-btn" onclick="toggleSeasonMode()" style="min-width:180px;" disabled>Loading…</button>
+                </div>
+            </div>
+            <p class="status-msg-custom" id="status-season-toggle" style="margin-bottom:16px;"></p>
+
             <!-- SECTION 1: NEWS & ANNOUNCEMENTS -->
             <h3 style="color: var(--brand-green); font-family: Georgia, serif; margin: 20px 0 10px 0; border-bottom: 2px solid var(--border-color); padding-bottom: 6px;">📰 News & Urgent Alerts</h3>
             <div class="modules-grid" style="margin-bottom: 24px;">
@@ -917,5 +931,83 @@
     <script src="admin-honours.js"></script>
     <script src="admin-gallery.js"></script>
     <script src="admin-push.js"></script>
+    <script>
+    // Season Mode Toggle
+    let currentSeasonMode = false;
+    (async function loadSeasonMode() {
+        try {
+            const res = await fetch('site_settings.json?t=' + Date.now());
+            const settings = await res.json();
+            currentSeasonMode = settings.season_mode === true;
+            updateSeasonUI();
+        } catch(e) {
+            document.getElementById('season-mode-label').textContent = 'Could not load mode';
+            document.getElementById('season-mode-desc').textContent = 'Check site_settings.json exists in the repo.';
+        }
+    })();
+
+    function updateSeasonUI() {
+        const label = document.getElementById('season-mode-label');
+        const desc  = document.getElementById('season-mode-desc');
+        const btn   = document.getElementById('season-toggle-btn');
+        if (currentSeasonMode) {
+            label.textContent = '🏆 In-Season Mode is ON';
+            desc.textContent  = 'The home page shows news, league tables and fixtures.';
+            btn.textContent   = 'Switch to Off-Season';
+            btn.style.backgroundColor = '#b91c1c';
+        } else {
+            label.textContent = '❄️ Off-Season Mode is ON';
+            desc.textContent  = 'The home page shows the recruitment and join us content.';
+            btn.textContent   = 'Switch to In-Season';
+            btn.style.backgroundColor = '';
+        }
+        btn.disabled = false;
+    }
+
+    async function toggleSeasonMode() {
+        const btn = document.getElementById('season-toggle-btn');
+        const status = document.getElementById('status-season-toggle');
+        btn.disabled = true;
+        status.textContent = 'Saving…';
+        status.style.color = '#64748b';
+        try {
+            const supabaseClient = window.adminSupabaseClient;
+            const { data: tokenData, error: tokenError } = await supabaseClient
+                .from('settings').select('value').eq('key', 'github_token').single();
+            if (tokenError || !tokenData) throw new Error('Could not retrieve GitHub token.');
+            const githubToken = tokenData.value;
+            const owner = 'goldenacrebc', repo = 'goldenacre';
+            const fileUrl = `https://api.github.com/repos/${owner}/${repo}/contents/site_settings.json`;
+
+            // Get current SHA
+            const getRes = await fetch(fileUrl, { headers: { 'Authorization': 'token ' + githubToken } });
+            if (!getRes.ok) throw new Error('Could not read site_settings.json from GitHub.');
+            const fileData = await getRes.json();
+
+            const newMode = !currentSeasonMode;
+            const newContent = JSON.stringify({ season_mode: newMode }, null, 2) + '\n';
+            const encoded = btoa(unescape(encodeURIComponent(newContent)));
+
+            const putRes = await fetch(fileUrl, {
+                method: 'PUT',
+                headers: { 'Authorization': 'token ' + githubToken, 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    message: newMode ? 'Switch home page to in-season mode' : 'Switch home page to off-season mode',
+                    content: encoded,
+                    sha: fileData.sha
+                })
+            });
+            if (!putRes.ok) throw new Error('GitHub rejected the update.');
+            currentSeasonMode = newMode;
+            updateSeasonUI();
+            status.textContent = newMode ? '✅ Switched to In-Season mode. Home page will update shortly.' : '✅ Switched to Off-Season mode. Home page will update shortly.';
+            status.style.color = '#166534';
+        } catch(e) {
+            status.textContent = '❌ ' + e.message;
+            status.style.color = '#b91c1c';
+            btn.disabled = false;
+        }
+    }
+    </script>
 </body>
 </html>

@@ -61,14 +61,25 @@
         </nav>
     </header>
 
-    <!-- Membership Hero Banner -->
-    <section class="membership-hero">
+    <!-- Off-season hero (recruitment) -->
+    <section class="membership-hero" id="offseason-hero">
         <div class="membership-hero-content">
             <p class="membership-eyebrow">Bowling • Competition • Community</p>
             <h1>Find your place at Goldenacre</h1>
             <p>Make new friends, enjoy the game and take part in club life — whether you're picking up a bowl for the first time or ready for your next season on the green.</p>
             <a class="membership-brochure-download" href="downloads/membership_form.pdf" download>Download a membership form (PDF)</a>
             <a class="membership-brochure-download" href="downloads/goldenacre-bowling-club-brochure.pdf" download>Download our brochure (PDF)</a>
+        </div>
+    </section>
+
+    <!-- In-season hero -->
+    <section class="membership-hero" id="inseason-hero" style="display:none;">
+        <div class="membership-hero-content">
+            <p class="membership-eyebrow">Bowling • Competition • Community</p>
+            <h1>Welcome to the 2026 Season</h1>
+            <p>Stay up to date with the latest club news, fixtures and results from Goldenacre Bowling Club.</p>
+            <a class="membership-brochure-download" href="latest-news.html">Latest Club News &rarr;</a>
+            <a class="membership-brochure-download" href="login.html">Members Area &rarr;</a>
         </div>
     </section>
 
@@ -116,6 +127,59 @@
             </div>
         </div>
 
+        <!-- ================================================================
+             IN-SEASON CONTENT (shown during the season)
+             ================================================================ -->
+        <section id="inseason-content" style="display:none;">
+
+            <!-- Compact League Tables -->
+            <section class="content-section" aria-labelledby="home-league-heading">
+                <p class="home-section-kicker">How we're doing</p>
+                <h2 id="home-league-heading">League Standings</h2>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:16px;">
+                    <div>
+                        <h3 style="font-family:Georgia,serif;color:#173b32;font-size:1rem;margin:0 0 10px;">1st XVI — Division 3</h3>
+                        <p id="home-firsts-status" style="font-size:0.85rem;color:#64748b;">Loading…</p>
+                        <div id="home-firsts-table"></div>
+                    </div>
+                    <div>
+                        <h3 style="font-family:Georgia,serif;color:#173b32;font-size:1rem;margin:0 0 10px;">2nd XVI — Division 2</h3>
+                        <p id="home-seconds-status" style="font-size:0.85rem;color:#64748b;">Loading…</p>
+                        <div id="home-seconds-table"></div>
+                    </div>
+                </div>
+                <div style="text-align:center;margin-top:16px;">
+                    <a href="login.html" style="color:#173b32;font-family:Georgia,serif;font-weight:700;font-size:.95rem;text-decoration:none;border-bottom:2px solid #ffcc00;padding-bottom:2px">Full tables &amp; fixtures in Members Area &rarr;</a>
+                </div>
+            </section>
+
+            <!-- Latest News -->
+            <section class="content-section" aria-labelledby="home-news-heading">
+                <p class="home-section-kicker">What's happening</p>
+                <h2 id="home-news-heading">Latest Club News</h2>
+                <div class="news-category-group">
+                    <h3 class="news-category-heading">Club News</h3>
+                    <div id="home-club-grid" class="news-grid-2col"></div>
+                </div>
+                <div class="news-category-group">
+                    <h3 class="news-category-heading">Internal Competitions</h3>
+                    <div id="home-internal-grid" class="news-grid-2col"></div>
+                </div>
+                <div class="news-category-group">
+                    <h3 class="news-category-heading">External Competitions</h3>
+                    <div id="home-external-grid" class="news-grid-2col"></div>
+                </div>
+                <div style="text-align:center;margin-top:24px;">
+                    <a href="latest-news.html" style="color:#173b32;font-family:Georgia,serif;font-weight:700;font-size:.95rem;text-decoration:none;border-bottom:2px solid #ffcc00;padding-bottom:2px">All Club News &rarr;</a>
+                </div>
+            </section>
+
+        </section>
+
+        <!-- ================================================================
+             OFF-SEASON CONTENT (shown during winter / recruitment)
+             ================================================================ -->
+        <section id="offseason-content">
         <!-- ================================================================
              JOIN US / MEMBERSHIP CONTENT
              ================================================================ -->
@@ -324,6 +388,17 @@
                     </button>
                 </form>
             </section>
+        </section>
+
+        </section><!-- end offseason-content -->
+
+        <!-- Compact join strip — shown in season mode -->
+        <section id="join-us-compact" style="display:none;" class="content-section gray-bg">
+            <div style="text-align:center;padding:8px 0;">
+                <p class="membership-kicker">New members welcome</p>
+                <h2 style="margin:4px 0 8px;">Join Goldenacre Bowling Club</h2>
+                <p style="max-width:520px;margin:0 auto 16px;font-size:0.95rem;">Introductory membership from just £50. <a href="downloads/membership_form.pdf" download style="color:#173b32;font-weight:700;">Download a form</a> or <a href="contact.html" style="color:#173b32;font-weight:700;">get in touch</a>.</p>
+            </div>
         </section>
 
         <!-- ================================================================
@@ -779,6 +854,83 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 });
 </script>
+
+    <!-- Season Mode -->
+    <script>
+    (async function applySeasonMode() {
+        try {
+            const res = await fetch('site_settings.json?t=' + Date.now());
+            const settings = await res.json();
+            const inSeason = settings.season_mode === true;
+            document.getElementById('offseason-hero').style.display    = inSeason ? 'none' : '';
+            document.getElementById('inseason-hero').style.display     = inSeason ? ''     : 'none';
+            document.getElementById('inseason-content').style.display  = inSeason ? ''     : 'none';
+            document.getElementById('offseason-content').style.display = inSeason ? 'none' : '';
+            document.getElementById('join-us-compact').style.display   = inSeason ? ''     : 'none';
+            if (!inSeason) return;
+
+            // Compact league tables
+            const SHEET = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS3Actu1PSn-5TSGsRxwFW64nlx2dzhvKQBhmo6wsGHEPN0gTYWSVm1cChKxuwU_CGYZLfKfJ6RbBFT/pub';
+            const TABLES = [
+                { statusId:'home-firsts-status',  tableId:'home-firsts-table',  gid:'572974802', range:'A26:L35' },
+                { statusId:'home-seconds-status', tableId:'home-seconds-table', gid:'572974802', range:'A76:L85' }
+            ];
+            function parseCsv(text) {
+                const rows=[]; let row=[],val='',q=false;
+                for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&q&&text[i+1]==='"'){val+='"';i++;}else if(c==='"'){q=!q;}else if(c===','&&!q){row.push(val.trim());val='';}else if(c==='\n'&&!q){row.push(val.trim());rows.push(row);row=[];val='';}else if(c!=='\r'||q){val+=c;}}
+                if(val.length||row.length){row.push(val.trim());rows.push(row);}return rows;
+            }
+            for(const cfg of TABLES){
+                const statusEl=document.getElementById(cfg.statusId), tableEl=document.getElementById(cfg.tableId);
+                try{
+                    const r=await fetch(`${SHEET}?output=csv&gid=${cfg.gid}&range=${encodeURIComponent(cfg.range)}`,{cache:'no-store'});
+                    if(!r.ok)throw new Error();
+                    const rows=parseCsv(await r.text());
+                    const hi=rows.findIndex(row=>row.some(v=>/^Week\s+\d+$/i.test(v))&&row.some(v=>/points/i.test(v)));
+                    if(hi<0)throw new Error();
+                    const header=rows[hi];
+                    const teamCol=header.findIndex(v=>/^Week\s+\d+$/i.test(v));
+                    const pldCol=header.findIndex(v=>/^pld$/i.test(v));
+                    const ptsCol=header.findIndex(v=>/^points$/i.test(v));
+                    const clubs=rows.slice(hi+1).filter(r=>r[teamCol]);
+                    const table=document.createElement('table');
+                    table.style.cssText='width:100%;border-collapse:collapse;font-size:0.85rem;';
+                    const hrow=table.createTHead().insertRow();
+                    ['Pos','Club','Pld','Pts'].forEach(t=>{const th=document.createElement('th');th.textContent=t;th.style.cssText='text-align:left;padding:6px 8px;background:#f1f5f9;color:#173b32;border-bottom:2px solid #e2e8f0;';hrow.appendChild(th);});
+                    const tbody=table.createTBody();
+                    clubs.forEach((club,i)=>{
+                        const tr=tbody.insertRow();
+                        const isUs=(club[teamCol]||'').toLowerCase()==='goldenacre';
+                        tr.style.cssText=isUs?'background:#fffbeb;font-weight:700;':(i%2===0?'background:#fff;':'background:#f8fafc;');
+                        [String(i+1),isUs?'\ud83c\udfc6 '+club[teamCol]:club[teamCol]||'—',club[pldCol]||'—',club[ptsCol]||'—'].forEach((v)=>{const td=tr.insertCell();td.textContent=v;td.style.cssText='padding:6px 8px;border-bottom:1px solid #e2e8f0;';});
+                    });
+                    tableEl.replaceChildren(table);
+                    statusEl.textContent='';
+                }catch(e){statusEl.textContent='Could not load standings.';}
+            }
+
+            // Latest news
+            const grids={club:document.getElementById('home-club-grid'),internal:document.getElementById('home-internal-grid'),external:document.getElementById('home-external-grid')};
+            const hardcoded=['honours-list','championship','ladies-championship','junior-championship','steele','ebapairs'];
+            const newsItems=await(await fetch('news.json?t='+Date.now())).json();
+            newsItems.filter(item=>!['archive','archived'].includes(String(item.tag||'').toLowerCase())).filter(item=>item.title||item.description).slice(0,12).forEach(item=>{
+                const cat=['club','internal','external'].includes(item.category)?item.category:'external';
+                const grid=grids[cat]; if(!grid)return;
+                const article=document.createElement('article'); article.className='news-block clickable';
+                if(item.modal&&!hardcoded.includes(item.modal)){article.addEventListener('click',()=>{const m=document.getElementById('global-modal');document.getElementById('modal-title').textContent=item.title||'';const b=document.getElementById('modal-body');b.replaceChildren();if(item.image&&item.image!=='logo.jpeg'){const img=document.createElement('img');img.src=item.image;img.alt=item.title||'';img.style.cssText='display:block;max-width:100%;max-height:280px;margin:0 auto 15px;border-radius:6px';b.appendChild(img);}const p=document.createElement('p');String(item.description||'').split('\n').forEach((l,i)=>{if(i)p.appendChild(document.createElement('br'));p.appendChild(document.createTextNode(l));});b.appendChild(p);const tag=document.getElementById('modal-tag');tag.textContent=cat==='club'?'Club News':cat[0].toUpperCase()+cat.slice(1);tag.className=`news-tag badge-${cat}`;if(m?.showModal)m.showModal();});}
+                else if(item.modal&&hardcoded.includes(item.modal)){article.addEventListener('click',()=>window.openNewsModal?.(item.modal));}
+                const media=document.createElement('div');media.className='news-media';const img=document.createElement('img');img.src=item.image||'logo.jpeg';img.alt=item.title||'';img.className='news-img';media.appendChild(img);article.appendChild(media);
+                const content=document.createElement('div');content.className='news-body';
+                const badge=document.createElement('span');badge.className=`news-badge badge-${cat}`;badge.textContent=cat==='club'?'Club News':cat[0].toUpperCase()+cat.slice(1);
+                const h3=document.createElement('h3');h3.textContent=item.title;
+                const p=document.createElement('p');p.textContent=item.description;
+                content.appendChild(badge);content.appendChild(h3);content.appendChild(p);
+                if(item.modal){const lnk=document.createElement('span');lnk.className='text-link';lnk.textContent='Read Details →';content.appendChild(lnk);}
+                article.appendChild(content);grid.appendChild(article);
+            });
+        } catch(e){console.warn('Season mode error:',e);}
+    })();
+    </script>
 
 </body>
 </html>
