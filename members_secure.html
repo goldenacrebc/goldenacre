@@ -416,7 +416,7 @@
         </a>
         <div class="app-header-actions">
             <a href="admin_login.html" class="app-btn-secondary">⚙️ Admin Portal</a>
-            <a href="/rinks/" class="app-btn-secondary">📅 Open Rinks Booking</a>
+            <button type="button" class="app-btn-secondary" onclick="openRinksBooking()">📅 Open Rinks Booking</button>
             <a href="index.html" id="logout-btn" class="app-btn-danger">Log Out</a>
         </div>
     </header>
@@ -455,7 +455,7 @@
                 <h3 class="nav-title">Submit Results</h3>
                 <p class="nav-subtitle">EBA League Form</p>
             </button>
-            <button class="app-nav-card" onclick="window.location.href='/rinks/'">
+            <button class="app-nav-card" onclick="openRinksBooking()">
     <div class="nav-icon-wrap"><span class="nav-icon">📅</span></div>
     <h3 class="nav-title">Rinks Booking</h3>
     <p class="nav-subtitle">Bookings calendar</p>
@@ -795,8 +795,31 @@
         <p>&copy; 2026 Goldenacre Bowling Club (Edinburgh). All rights reserved.</p>
     </footer>
 
+    <dialog id="rinks-booking-dialog" aria-labelledby="rinks-booking-title">
+        <div class="rinks-booking-dialog-header">
+            <h2 id="rinks-booking-title">Rinks Booking</h2>
+            <button type="button" class="app-btn-secondary" onclick="document.getElementById('rinks-booking-dialog').close()">Close</button>
+        </div>
+        <iframe id="rinks-booking-frame" title="Rinks Booking calendar"></iframe>
+    </dialog>
+
     <!-- Portal Navigation & Sub-Category Switching Scripts -->
     <script>
+    function openRinksBooking() {
+        const dialog = document.getElementById('rinks-booking-dialog');
+        const frame = document.getElementById('rinks-booking-frame');
+        frame.src = '/rinks/?embedded=1';
+        dialog.showModal();
+    }
+
+    const rinksBookingDialog = document.getElementById('rinks-booking-dialog');
+    rinksBookingDialog.addEventListener('close', () => {
+        document.getElementById('rinks-booking-frame').src = 'about:blank';
+    });
+    rinksBookingDialog.addEventListener('click', event => {
+        if (event.target === rinksBookingDialog) rinksBookingDialog.close();
+    });
+
     function switchPortalTab(evt, tabId) {
         const panes = document.getElementsByClassName("portal-tab-content");
         for (let i = 0; i < panes.length; i++) {

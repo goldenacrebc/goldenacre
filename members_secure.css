@@ -154,6 +154,52 @@
             background: white;
         }
 
+        #rinks-booking-dialog {
+            width: min(1200px, calc(100vw - 32px));
+            height: min(900px, calc(100dvh - 32px));
+            max-width: none;
+            max-height: none;
+            padding: 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        #rinks-booking-dialog::backdrop {
+            background: rgba(15, 23, 42, 0.7);
+        }
+
+        .rinks-booking-dialog-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 16px;
+            border-bottom: 1px solid #e2e8f0;
+            background: #173b32;
+            color: white;
+        }
+
+        .rinks-booking-dialog-header h2 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .rinks-booking-dialog-header .app-btn-secondary {
+            background: rgba(255, 255, 255, 0.12);
+            cursor: pointer;
+        }
+
+        #rinks-booking-frame {
+            display: block;
+            width: 100%;
+            height: calc(100% - 52px);
+            border: 0;
+            background: white;
+        }
+
         .league-results-upload-frame-wrap {
             position: relative;
             width: min(100%, 850px);
