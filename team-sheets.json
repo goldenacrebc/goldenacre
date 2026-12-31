@@ -30,7 +30,8 @@
     ]
   },
   "seconds": {
-    "opponent": "vs Gorgie Mills",
+    "opponent": "",
+    "date": "",
     "venue": "away",
     "rinks": [
       {
@@ -58,5 +59,6 @@
         "skip": "Player 16"
       }
     ]
-  }
+  },
+  "archive": []
 }
