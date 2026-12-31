@@ -8,7 +8,7 @@
     <!-- Link site stylesheets and separate admin css -->
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="members_secure.css">
-    <link rel="stylesheet" href="admin.css?v=20261207-edit-controls">
+    <link rel="stylesheet" href="admin.css?v=20261231-form-modal">
     
     <!-- Supabase CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -28,6 +28,8 @@
             <a href="index.html" id="logout-btn" class="logout-btn-custom">Log Out</a>
         </div>
     </header>
+
+    <div id="admin-modal-backdrop" class="admin-modal-backdrop" hidden></div>
 
     <div class="admin-dashboard-container">
         
@@ -251,7 +253,7 @@
                 <!-- Add round form -->
                 <div style="background:#f0fdf4;border:1px dashed #86efac;border-radius:6px;padding:12px;margin-bottom:16px;">
                     <div style="font-size:0.8rem;font-weight:700;color:#16a34a;margin-bottom:8px;">+ Add New Round</div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;">
+                    <div class="draws-add-round-grid">
                         <div class="form-group-custom" style="margin:0;">
                             <label style="font-size:0.78rem;">Round Name</label>
                             <input type="text" id="new-round-name" placeholder="e.g. Quarter Final"
@@ -925,7 +927,7 @@
     </footer>
 
     <!-- Link external separated JavaScript file -->
-    <script src="admin.js?v=20261207-team-sheet-badge-home-away"></script>
+    <script src="admin.js?v=20261231-form-modal"></script>
     <script src="admin-news.js"></script>
     <script src="admin-draws.js"></script>
     <script src="admin-honours.js"></script>

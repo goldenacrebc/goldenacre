@@ -135,16 +135,93 @@
         event.currentTarget.classList.add('active');
     };
 
+    const adminModalBackdrop = document.getElementById('admin-modal-backdrop');
+    let activeAdminCard = null;
+    let adminModalTrigger = null;
+
+    function closeAdminModal() {
+        if (!activeAdminCard) return;
+
+        activeAdminCard.classList.remove('open');
+        activeAdminCard.removeAttribute('aria-modal');
+        document.body.classList.remove('admin-modal-open');
+        adminModalBackdrop.hidden = true;
+        activeAdminCard = null;
+
+        if (adminModalTrigger?.isConnected) adminModalTrigger.focus();
+        adminModalTrigger = null;
+    }
+
+    document.querySelectorAll('#modules-tab .admin-card-custom').forEach(card => {
+        const heading = card.querySelector('h3');
+        if (!heading) return;
+
+        const headingId = `${card.id}-title`;
+        heading.id = headingId;
+        card.setAttribute('role', 'dialog');
+        card.setAttribute('aria-labelledby', headingId);
+
+        const closeButton = document.createElement('button');
+        closeButton.type = 'button';
+        closeButton.className = 'admin-modal-close';
+        closeButton.textContent = 'Close';
+        closeButton.setAttribute('aria-label', `Close ${heading.textContent.trim()}`);
+        closeButton.addEventListener('click', closeAdminModal);
+        card.insertBefore(closeButton, heading);
+    });
+
+    adminModalBackdrop.addEventListener('click', closeAdminModal);
+    document.addEventListener('keydown', event => {
+        if (!activeAdminCard) return;
+
+        if (event.key === 'Escape') {
+            closeAdminModal();
+            return;
+        }
+
+        if (event.key === 'Tab') {
+            const focusableElements = activeAdminCard.querySelectorAll(
+                'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            );
+            const firstElement = focusableElements[0];
+            const lastElement = focusableElements[focusableElements.length - 1];
+
+            if (!firstElement) {
+                event.preventDefault();
+            } else if (event.shiftKey && document.activeElement === firstElement) {
+                event.preventDefault();
+                lastElement.focus();
+            } else if (!event.shiftKey && document.activeElement === lastElement) {
+                event.preventDefault();
+                firstElement.focus();
+            }
+        }
+    });
+
     window.toggleCard = function(cardId) {
         const card = document.getElementById(cardId);
-        const isOpen = card.classList.contains('open');
+        const isOpen = activeAdminCard === card;
         
         document.querySelectorAll('#modules-tab .admin-card-custom').forEach(c => c.classList.remove('open'));
+        activeAdminCard?.removeAttribute('aria-modal');
+        activeAdminCard = null;
+        document.body.classList.remove('admin-modal-open');
+        adminModalBackdrop.hidden = true;
         
         if (!isOpen) {
             card.classList.add('open');
-            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            card.setAttribute('aria-modal', 'true');
+            activeAdminCard = card;
+            adminModalTrigger = document.activeElement;
+            document.body.classList.add('admin-modal-open');
+            adminModalBackdrop.hidden = false;
+            card.querySelector('.admin-modal-close').focus();
+        } else {
+            if (adminModalTrigger?.isConnected) adminModalTrigger.focus();
+            adminModalTrigger = null;
         }
+
+        if (isOpen) return;
 
         if (cardId === 'archive-news-card') {
             window.loadArchiveList();
