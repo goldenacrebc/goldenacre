@@ -92,7 +92,11 @@
     .install-card-content p{margin:0 0 10px}
     #rinks-install-button[hidden]{display:none}
     header .club-home-link{padding:8px 12px;border-radius:6px;background:var(--gold);color:var(--green);font-weight:700;text-decoration:none}
+    html.embedded .club-home-link{display:none}
   </style>
+  <script>
+    if(new URLSearchParams(location.search).has('embedded'))document.documentElement.classList.add('embedded');
+  </script>
 </head>
 <body>
 <header><h1>🏆 Goldenacre Bowling Club — Rink Bookings</h1><a class="club-home-link" href="/index.html">Club home</a>
